@@ -377,6 +377,25 @@ type Object = FromSchema<
 // => { foo?: string; }
 ```
 
+This behavior only applies when `default` is declared on the property schema itself. A `default` in a referenced definition does not make the referencing property required:
+
+```typescript
+const defaultedReference = {
+  type: "object",
+  definitions: {
+    name: { type: "string", default: "bar" },
+  },
+  properties: {
+    foo: { $ref: "#/definitions/name" },
+    bar: { $ref: "#/definitions/name", default: "bar" },
+  },
+  additionalProperties: false,
+} as const;
+
+type Object = FromSchema<typeof defaultedReference>;
+// => { foo?: string; bar: string; }
+```
+
 `FromSchema` partially supports the `additionalProperties`, `patternProperties` and `unevaluatedProperties` keywords:
 
 - `additionalProperties` and `unevaluatedProperties` can be used to deny additional properties.

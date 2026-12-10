@@ -168,3 +168,36 @@ type AssertObjectWithDefaultedProperty2 = A.Equals<
 >;
 const assertObjectWithDefaultedProperty2: AssertObjectWithDefaultedProperty2 = 1;
 assertObjectWithDefaultedProperty2;
+
+const objectWithDefaultedReferenceSchema = {
+  type: "object",
+  definitions: {
+    name: { type: "string", default: "bar" },
+  },
+  properties: {
+    foo: { $ref: "#/definitions/name" },
+    bar: { $ref: "#/definitions/name", default: "bar" },
+  },
+  additionalProperties: false,
+} as const;
+
+type ReceivedObjectWithDefaultedReference = FromSchema<
+  typeof objectWithDefaultedReferenceSchema
+>;
+type AssertObjectWithDefaultedReference = A.Equals<
+  ReceivedObjectWithDefaultedReference,
+  { foo?: string; bar: string }
+>;
+const assertObjectWithDefaultedReference: AssertObjectWithDefaultedReference = 1;
+assertObjectWithDefaultedReference;
+
+type ReceivedObjectWithOptionalDefaultedReference = FromSchema<
+  typeof objectWithDefaultedReferenceSchema,
+  { keepDefaultedPropertiesOptional: true }
+>;
+type AssertObjectWithOptionalDefaultedReference = A.Equals<
+  ReceivedObjectWithOptionalDefaultedReference,
+  { foo?: string; bar?: string }
+>;
+const assertObjectWithOptionalDefaultedReference: AssertObjectWithOptionalDefaultedReference = 1;
+assertObjectWithOptionalDefaultedReference;
